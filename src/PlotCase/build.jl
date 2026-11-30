@@ -334,7 +334,11 @@ assembles the layout template and wraps it in a `Figure`. The `CTModelsPlots` /
 - `time::Symbol = :default`: `:default` or `:normalize` / `:normalise`.
 - `size`: figure size; `nothing` defers to the engine heuristic.
 - the `*_style` / `*_bounds_style` / `time_style` keywords: a `NamedTuple` of
-  attributes or `:none` to hide the group / decoration.
+  attributes or `:none` to hide the group / decoration. For the curves, the precedence
+  is the same with every backend: the defaults of the case layer (`linewidth = 2`, the
+  step series of a piecewise-constant control) < the series keywords given to `plot`
+  (`linewidth`, `color`, …, common to every curve) < the `*_style` of the group. The
+  keywords given to `plot` do not reach the decorations (bounds, time lines).
 - `switching_style = NamedTuple()`: style of the vertical lines at the switching times
   (see [`CTModels.Solutions.switching_times`](@extref)); by default they look like the
   initial/final time lines (`time_style` included); `:none` hides them.

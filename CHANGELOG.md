@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 🐛 Bug Fixes
+
+- **`plot(sol; linewidth=3)` sets the width of the curves, with Plots and with Makie** ([CTBase#672](https://github.com/control-toolbox/CTBase.jl/issues/672)). The case layer gives its defaults (`linewidth = 2`, the step series of a piecewise-constant control) to the `defaults` of the panels, no longer to their `style`, which holds only the group styles of the user. With the precedence of CTBase, the same with both backends, a keyword of `plot` overrides a default, and a group style (`state_style`, `control_style`, …) overrides a keyword of `plot`: `plot(sol, :state; color=:red, state_style=(color=:blue,))` draws in blue with Plots and with Makie.
+- The empty cell of a row whose dual is not known stays invisible whatever the user asks: its `alpha = 0` is in the style, above the keywords of `plot` and the `dual_style`.
+
+### 🧪 Testing
+
+- `test_plot_precedence.jl` checks the precedence end to end with Plots and with Makie on the same solutions; the backend-free tests check that the defaults and the group styles are kept apart in the IR.
+
+### 📚 Documentation
+
+- The docstring of `build_figure` states the precedence between the defaults, the keywords of `plot` and the `*_style` keywords.
+
+### 📦 Dependencies
+
+- CTBase `0.30.16`, for the `defaults` of `Plotting.Panel` and the shared precedence rule.
+
 ## [0.21.3] - 2026-11-25
 
 ### ✨ New Features

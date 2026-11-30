@@ -267,6 +267,12 @@ function test_plot_rows()
             Test.@test any(a -> a.text == "dual not known", notes)
             Test.@test only(notes).x ≈ 0.5            # the middle of the time axis
             Test.@test empty.axes.xlabel == "t"         # last row: the time label
+            # the empty cell is invisible: alpha 0 in the style, above the plot keywords
+            Test.@test only(empty.axes.series).style.alpha == 0.0
+            fig_s = CTModels.PlotCase.build_figure(
+                sol_a, :path, :dual; dual_style=(alpha=1.0,)
+            )
+            Test.@test only(Plotting.leaves(fig_s.root)[4].axes.series).style.alpha == 0.0
             # no row has a dual: one column, as before
             sol_0 = _alias_solution(ocp_a; duals=Dict{Symbol,Any}())
             Test.@test length(
@@ -287,9 +293,9 @@ function test_plot_rows()
             sol_a = _alias_solution(ocp_a; duals=Dict{Symbol,Any}(:u_box => t -> t))
             fig = CTModels.PlotCase.build_figure(sol_a, :path, :dual)
             row = filter(l -> l.axes.ylabel == "u (u_box)", Plotting.leaves(fig.root))
-            Test.@test only(only(row).axes.series).style.seriestype === :steppost
+            Test.@test only(only(row).axes.series).defaults.seriestype === :steppost
             dual_cell = Plotting.leaves(fig.root)[end]
-            Test.@test only(dual_cell.axes.series).style.seriestype === :steppost
+            Test.@test only(dual_cell.axes.series).defaults.seriestype === :steppost
             r = only(
                 filter(
                     r -> r.label === :u_box,
