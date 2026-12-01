@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.21.4] - 2026-12-01
+
 ### 🐛 Bug Fixes
 
 - **`plot(sol; linewidth=3)` sets the width of the curves, with Plots and with Makie** ([CTBase#672](https://github.com/control-toolbox/CTBase.jl/issues/672)). The case layer gives its defaults (`linewidth = 2`, the step series of a piecewise-constant control) to the `defaults` of the panels, no longer to their `style`, which holds only the group styles of the user. With the precedence of CTBase, the same with both backends, a keyword of `plot` overrides a default, and a group style (`state_style`, `control_style`, …) overrides a keyword of `plot`: `plot(sol, :state; color=:red, state_style=(color=:blue,))` draws in blue with Plots and with Makie.
