@@ -115,13 +115,19 @@ Return the Euclidean norm of a matrix row.
 """
 _rownorm(row) = sqrt(sum(abs2, row))
 
-# Default per-series style shared by every group; user group styles merge on top.
 """
 $(TYPEDSIGNATURES)
 
-Return the default per-series style, merged with any user-supplied group style.
+Return the defaults of every series drawn by this case layer: a line width of 2 and,
+when given, the series type `seriestype` (`:steppost` for a piecewise-constant control).
+
+They go to the `defaults` of a [`CTBase.Plotting.Panel`](@extref), apart from the group
+style the user gives (`state_style`, `control_style`, …), so that the backend applies the
+precedence `defaults < plot keywords < group style`: `plot(sol; linewidth=3)` overrides
+the width of 2, `state_style=(linewidth=4,)` overrides both.
 """
-_base_style(style::NamedTuple) = merge((linewidth=2,), style)
+_series_defaults() = (linewidth=2,)
+_series_defaults(seriestype::Symbol) = (linewidth=2, seriestype=seriestype)
 
 # --- state / costate ---------------------------------------------------------
 
@@ -136,7 +142,12 @@ function _state_panel(sol, style::NamedTuple; connect::Bool=true)
         sol, Tx, _sample(CTModels.state(sol), Tx), :state; connect=connect
     )
     return Plotting.Panel(
-        T, M; title="state", labels=CTModels.state_components(sol), style=_base_style(style)
+        T,
+        M;
+        title="state",
+        labels=CTModels.state_components(sol),
+        style=style,
+        defaults=_series_defaults(),
     )
 end
 
@@ -160,7 +171,9 @@ function _costate_panel(
     n = size(M, 2)
     p_labels = "p" .* CTModels.state_components(sol)
     labels = (layout === :split && state_shown) ? fill("", n) : p_labels
-    return Plotting.Panel(T, M; title="costate", labels=labels, style=_base_style(style))
+    return Plotting.Panel(
+        T, M; title="costate", labels=labels, style=style, defaults=_series_defaults()
+    )
 end
 
 # --- control -----------------------------------------------------------------
@@ -190,10 +203,13 @@ function _control_panels(
     u_labels = CTModels.control_components(sol)
     u_norm_label = "‖" * CTModels.control_name(sol) * "‖"
     st = CTModels.control_interpolation(sol) == :constant ? :steppost : :path
-    base = _base_style(merge((seriestype=st,), style))
+    defaults = _series_defaults(st)
     _norm(U) = reshape([_rownorm(@view U[k, :]) for k in axes(U, 1)], :, 1)
-    _panel(data, labels, title) =
-        Plotting.Panel(T, data; title=title, labels=labels, style=base)
+    function _panel(data, labels, title)
+        return Plotting.Panel(
+            T, data; title=title, labels=labels, style=style, defaults=defaults
+        )
+    end
 
     if control === :components
         return [_panel(U, u_labels, "control")]
@@ -256,15 +272,17 @@ function _path_samples(sol, model)
     if isempty(taus) || size(xl, 2) == 0 || size(ul, 2) == 0
         return (Tp, data, nothing, nothing)
     end
-    at(X, U) = permutedims(
-        reduce(
-            hcat,
-            (
-                constraint(taus[i], _as_value(X[i, :]), _as_value(U[i, :])) for
-                i in eachindex(taus)
+    function at(X, U)
+        return permutedims(
+            reduce(
+                hcat,
+                (
+                    constraint(taus[i], _as_value(X[i, :]), _as_value(U[i, :])) for
+                    i in eachindex(taus)
+                ),
             ),
-        ),
-    )
+        )
+    end
     return (Tp, data, at(xl, ul), at(xr, ur))
 end
 
@@ -301,7 +319,9 @@ function _path_panel(
         )
     end
     labels = [_path_name(cp[4][i], i) for i in idx]
-    return Plotting.Panel(T, M; title=title, labels=labels, style=_base_style(style))
+    return Plotting.Panel(
+        T, M; title=title, labels=labels, style=style, defaults=_series_defaults()
+    )
 end
 
 # A sampled row as the value of a trajectory: a scalar for a one-dimensional component.
@@ -352,5 +372,7 @@ function _dual_panel(
     else
         ["dual " * _path_name(cp[4][i], i) for i in idx]
     end
-    return Plotting.Panel(T, M; title=title, labels=labels, style=_base_style(style))
+    return Plotting.Panel(
+        T, M; title=title, labels=labels, style=style, defaults=_series_defaults()
+    )
 end

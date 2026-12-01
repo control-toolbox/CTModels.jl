@@ -162,7 +162,8 @@ function _row_left_panel(
         M;
         title=title,
         labels=[_box_name(row.label, names[j]) for j in row.rows],
-        style=_base_style(merge((seriestype=st,), style)),
+        style=style,
+        defaults=_series_defaults(st),
     )
 end
 
@@ -220,7 +221,7 @@ function _row_dual_panel(
     # the dual of a control box follows the control interpolation, as its left cell does
     st = _row_seriestype(sol, row)
     return Plotting.Panel(
-        T, M; title=title, labels=labels, style=_base_style(merge((seriestype=st,), style))
+        T, M; title=title, labels=labels, style=style, defaults=_series_defaults(st)
     )
 end
 
@@ -253,7 +254,9 @@ function _row_unknown_dual_panel(
         zeros(length(T), 1);
         title=title,
         labels=[""],
-        style=merge(_base_style(style), (alpha=0.0,)),
+        # invisible whatever the user asks: `alpha` in the style, above the plot keywords
+        style=merge(style, (alpha=0.0,)),
+        defaults=_series_defaults(),
     )
 end
 

@@ -42,6 +42,36 @@ function test_plot_build()
             end
         end
 
+        Test.@testset "series: defaults of the case layer kept apart from the user style (CTBase#672)" begin
+            _series_of(fig) = [s for l in Plotting.leaves(fig.root) for s in l.axes.series]
+            # no user style: the width of 2 is a default, the style is empty
+            for s in (sol, sol_pc, sol_tf)
+                series = _series_of(CTModels.PlotCase.build_figure(s))
+                Test.@test !isempty(series)
+                Test.@test all(x -> x.defaults.linewidth == 2, series)
+                Test.@test all(x -> !haskey(x.style, :linewidth), series)
+            end
+            # a group style goes to the style as given, the defaults stay
+            fig = CTModels.PlotCase.build_figure(
+                sol_pc,
+                :state,
+                :control;
+                state_style=(linewidth=4,),
+                control_style=(color=:red,),
+            )
+            cells = Plotting.leaves(fig.root)
+            st = [only(l.axes.series) for l in cells if l.axes.title == "state"]
+            Test.@test !isempty(st)
+            Test.@test only(st).style == (linewidth=4,)
+            Test.@test only(st).defaults.linewidth == 2
+            ctrl = [s for l in cells if l.axes.title == "control" for s in l.axes.series]
+            Test.@test !isempty(ctrl)
+            Test.@test all(x -> x.style == (color=:red,), ctrl)
+            # the series type of the control follows its interpolation, as a default
+            want = CTModels.control_interpolation(sol_pc) == :constant ? :steppost : :path
+            Test.@test all(x -> x.defaults.seriestype === want, ctrl)
+        end
+
         Test.@testset "nothing to draw -> nothing" begin
             Test.@test CTModels.PlotCase.build_figure(
                 sol_pc;
