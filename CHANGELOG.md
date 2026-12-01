@@ -24,6 +24,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - CTBase `0.30.16`, for the `defaults` of `Plotting.Panel` and the shared precedence rule.
 
+### ✅ Compatibility
+
+- **No breaking change**: no public signature, type or name changed. The `[compat]` of `CTBase` moves to `0.30.16`, which adds the `defaults` of `Plotting.Panel`. **Behaviour change with Makie**: a group style (`state_style`, `control_style`, …) now wins over the same attribute given to `plot`, as it already did with Plots. See [BREAKING.md](BREAKING.md).
+
 ## [0.21.3] - 2026-11-25
 
 ### ✨ New Features

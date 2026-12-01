@@ -2,6 +2,12 @@
 
 This document describes breaking changes in CTModels releases and how to migrate your code.
 
+## Non-breaking note (Unreleased)
+
+- **Plot: the defaults of the curves are separate from the group styles, and the precedence is the same with Plots and Makie** ([CTBase#672](https://github.com/control-toolbox/CTBase.jl/issues/672)). The line width of 2 and the step series of a piecewise-constant control are now given to the `defaults` of the panels, no longer to their `style`, which holds only the `*_style` of the user. With the rule of CTBase 0.30.16, `defaults` < the keywords of `plot` < the `*_style` of the group: `plot(sol; linewidth=3)` now sets the width of the curves with Plots, which kept 2 before, and with Makie.
+- **With Makie, a `*_style` now wins over the same attribute given to `plot`**, as it already did with Plots: `plot(sol, :state; color=:red, state_style=(color=:blue,))` draws in blue with both. A keyword of `plot` that the plot type rejects (`marker` for a line) no longer throws with Makie. The empty cell of a row whose dual is not known stays invisible whatever `dual_style` or `alpha` the user passes.
+- **Requires CTBase 0.30.16** (the `defaults` of `Plotting.Panel`). **No breaking change**: no public signature, type or name changed; no migration is required.
+
 ## [0.21.3] - 2026-11-25
 
 ### Non-breaking note: the constraint accessors return named functors

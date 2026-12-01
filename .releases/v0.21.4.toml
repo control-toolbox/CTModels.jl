@@ -1,0 +1,38 @@
+# The request of the release of CTModels v0.21.4, for the release workflow of CTActions.
+# Written by `release.jl facts`, completed by the agent after the human's validation, checked
+# by `release.jl request` and again by the workflow. The proposal is in .releases/v0.21.4.md.
+
+[release]
+package = "CTModels"
+version = "0.21.4"
+kind = "stable"
+mode = "autonomous"
+requested_by = "ocots"
+reference = "0.21.3"
+base = "c0f56de67dc8e13d86167292e4b524d501d4be19"
+
+[versions]
+ct_agents = "v0.5.0"
+ct_conventions = "v0.15.0"
+ctactions = "1e3c803"
+
+[facts]
+expected_version = "0.21.4"
+breaking = false
+feature = false
+rel4 = true
+rel7 = 4
+jump = "none"
+labels = ["run breakage", "run ci github-runner", "run documentation", "documentation push preview"]
+
+[[review]]
+id = "compat-CTBase"
+what = "`[compat]` of `CTBase`: `0.30.15` → `0.30.16`"
+verdict = "covered"
+note = "Cited in [Unreleased] under Dependencies: CTBase 0.30.16, for the defaults of Plotting.Panel and the shared precedence rule; the compat bound moves with the fix and the Compatibility section says so."
+
+[[review]]
+id = "wording-293f7bd4"
+what = "under `### 🐛 Bug Fixes`, “no longer”: **`plot(sol; linewidth=3)` sets the width of the curves, with Plots and with Makie** ([CTBase#672](https://github.com/control-toolbox/CTBase.jl/issues/672)). Th…"
+verdict = "covered"
+note = "A bug fix: plot(sol; linewidth=3) now overrides the default width, because the defaults left the style. It is described in the changelog and in the Non-breaking note of BREAKING.md; no public name changed."
