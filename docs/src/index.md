@@ -100,4 +100,4 @@ initial guess are represented, and nothing else: it neither parses, discretises 
   (private symbols and extensions).
 
 !!! tip "Ask DeepWiki"
-    [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/control-toolbox/CTModels.jl) offers an interactive, AI-generated overview of this codebase. Answers may be inaccurate: this documentation is the reference.
+    [![Ask DeepWiki](https://img.shields.io/badge/Ask-DeepWiki-blue.svg)](https://deepwiki.com/control-toolbox/CTModels.jl) offers an interactive, AI-generated overview of this codebase. Answers may be inaccurate: this documentation is the reference.
